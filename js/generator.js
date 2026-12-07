@@ -1,5 +1,4 @@
-// Gera um vetor de tamanho `n` com números inteiros aleatórios
-export function gerarAleatorio(n, maxValor = 100000) {
+function gerarAleatorio(n, maxValor = 100000) {
   const vetor = new Array(n);
   for (let i = 0; i < n; i++) {
     vetor[i] = Math.floor(Math.random() * maxValor);
@@ -7,8 +6,7 @@ export function gerarAleatorio(n, maxValor = 100000) {
   return vetor;
 }
 
-// Gera um vetor já ordenado em ordem crescente
-export function gerarCrescente(n) {
+function gerarCrescente(n) {
   const vetor = new Array(n);
   for (let i = 0; i < n; i++) {
     vetor[i] = i;
@@ -16,8 +14,7 @@ export function gerarCrescente(n) {
   return vetor;
 }
 
-// Gera um vetor em ordem decrescente
-export function gerarDecrescente(n) {
+function gerarDecrescente(n) {
   const vetor = new Array(n);
   for (let i = 0; i < n; i++) {
     vetor[i] = n - i;
@@ -25,124 +22,89 @@ export function gerarDecrescente(n) {
   return vetor;
 }
 
-// Gera um vetor quase ordenado: começa crescente e altera cerca de 5% das posições
-export function gerarQuaseOrdenado(n, percentualDesordem = 0.05) {
+function gerarQuaseOrdenado(n, percentualDesordem = 0.05) {
   const vetor = gerarCrescente(n);
-  if (n < 2) {
-    return vetor;
-  }
+  if (n < 2) return vetor;
 
-  // Calcula quantas posições serão perturbadas (~5% de n, pelo menos 1 se n >= 2)
   const qtdAlteracoes = Math.max(1, Math.round(n * percentualDesordem));
-
   for (let k = 0; k < qtdAlteracoes; k++) {
     const i = Math.floor(Math.random() * n);
     let j = Math.floor(Math.random() * n);
-    if (i === j) {
-      j = (i + 1) % n;
-    }
+    if (i === j) j = (i + 1) % n;
     const temp = vetor[i];
     vetor[i] = vetor[j];
     vetor[j] = temp;
   }
-
   return vetor;
 }
 
-// Lê o conteúdo de um arquivo .txt via FileReader e retorna um vetor de números
-export function lerArquivoTxt(arquivo) {
-  return new Promise((resolve, reject) => {
-    if (!arquivo) {
-      reject(new Error("Nenhum arquivo selecionado."));
-      return;
+function gerarVetorBase(tipo, n, arquivo = null) {
+  if (tipo === 'arquivo') {
+    if (!Array.isArray(arquivo) || arquivo.length < n) {
+      throw new Error('Arquivo inválido ou menor que o tamanho n solicitado.');
     }
-
-    const leitor = new FileReader();
-
-    leitor.onload = (evento) => {
-      const texto = evento.target.result || "";
-      // Divide por espaços, vírgulas ou quebras de linha e converte para número
-      const numeros = texto
-        .split(/[\s,;]+/)
-        .map((item) => item.trim())
-        .filter((item) => item !== "")
-        .map(Number)
-        .filter((valor) => !Number.isNaN(valor));
-
-      if (numeros.length === 0) {
-        reject(new Error("O arquivo não contém números válidos."));
-        return;
-      }
-
-      resolve(numeros);
-    };
-
-    leitor.onerror = () => {
-      reject(new Error("Erro ao ler o arquivo de texto."));
-    };
-
-    leitor.readAsText(arquivo);
-  });
-}
-
-// Extrai os `n` primeiros elementos de um vetor base (útil para arquivos com N valores)
-export function recortarPrimeiros(vetorBase, n) {
-  if (n > vetorBase.length) {
-    throw new Error(
-      `O tamanho solicitado (${n}) é maior que o vetor disponível (${vetorBase.length}).`
-    );
+    return arquivo.slice(0, n);
   }
-  return vetorBase.slice(0, n);
+
+  switch (tipo) {
+    case 'aleatorio':
+      return gerarAleatorio(n);
+    case 'crescente':
+      return gerarCrescente(n);
+    case 'decrescente':
+      return gerarDecrescente(n);
+    case 'quase':
+      return gerarQuaseOrdenado(n);
+    default:
+      throw new Error(`Tipo de entrada desconhecido: ${tipo}`);
+  }
 }
 
-// Cria uma cópia isolada do vetor (chame fora da medição de tempo do algoritmo)
-export function clonarVetor(vetor) {
+function clonarVetor(vetor) {
   return vetor.slice();
 }
 
-// Monta a lista de casos de teste combinando tipos de entrada e tamanhos `n`
-export function montarCasosDeTeste({
-  origem = "gerado", // "gerado" ou "arquivo"
-  vetorArquivo = null,
-  tipos = ["Aleatório", "Crescente", "Decrescente", "Quase ordenado"],
-  tamanhos = [1000, 2000, 4000, 8000]
-}) {
-  const casos = [];
-
-  for (const n of tamanhos) {
-    if (origem === "arquivo") {
-      if (!vetorArquivo) {
-        throw new Error("Carregue um arquivo .txt antes de montar os casos de teste.");
-      }
-      const baseRecortada = recortarPrimeiros(vetorArquivo, n);
-      casos.push({
+function montarVetoresBase(config) {
+  const bases = [];
+  for (const tipo of config.tipos) {
+    for (const n of config.tamanhos) {
+      bases.push({
+        tipo,
         n,
-        tipo: "Arquivo (.txt)",
-        vetorBase: baseRecortada
+        vetorBase: gerarVetorBase(tipo, n, config.arquivo),
       });
-    } else {
-      for (const tipo of tipos) {
-        let vetorBase;
-        if (tipo === "Aleatório") {
-          vetorBase = gerarAleatorio(n);
-        } else if (tipo === "Crescente") {
-          vetorBase = gerarCrescente(n);
-        } else if (tipo === "Decrescente") {
-          vetorBase = gerarDecrescente(n);
-        } else if (tipo === "Quase ordenado") {
-          vetorBase = gerarQuaseOrdenado(n);
-        } else {
-          throw new Error(`Tipo de entrada desconhecido: ${tipo}`);
-        }
-
-        casos.push({
-          n,
-          tipo,
-          vetorBase
-        });
-      }
     }
   }
-
-  return casos;
+  return bases;
 }
+
+window.executarBateria = async function (config, onResultado, deveParar) {
+  const bases = montarVetoresBase(config);
+
+  for (const base of bases) {
+    if (deveParar()) return;
+
+    for (const algoritmo of config.algoritmos) {
+      if (deveParar()) return;
+
+      const vetorParaTestar = clonarVetor(base.vetorBase);
+
+      // Troque este bloco pela chamada da função do algoritmo da Pessoa 1:
+      // const { comparacoes, movimentacoes, tempoMs } = rodarAlgoritmo(algoritmo, vetorParaTestar);
+      const inicio = performance.now();
+      const comparacoes = 0;
+      const movimentacoes = 0;
+      const tempoMs = performance.now() - inicio;
+
+      onResultado({
+        algoritmo,
+        n: base.n,
+        tipo: base.tipo,
+        tempoMs,
+        comparacoes,
+        movimentacoes,
+        naoMedido: false,
+      });
+    }
+  }
+};
