@@ -1,112 +1,134 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARQORIN – Comparação experimental de ordenação</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SortLab - Comparação de algoritmos de ordenação</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<header>
-  <h1>Ordenação na prática</h1>
-  <p>Meça Bubble, Insertion, Selection, Shell, Heap, Quick e Merge Sort e compare os resultados com a complexidade estudada.</p>
-</header>
 
-<main>
-  <div id="aviso-simulado" class="aviso" hidden>
-    Modo simulado: o motor de ordenação ainda não foi carregado, então os números abaixo são fictícios. Eles servem para testar a interface.
+  <h1>SortLab</h1>
+  <p>Comparação experimental de algoritmos de ordenação (ARQORIN).</p>
+
+  <p id="aviso-simulado" class="aviso" hidden>
+    Modo simulado ligado: os números são fictícios e servem só para testar a interface.
+  </p>
+
+  <h2>Configuração</h2>
+  <div class="configuracao">
+
+    <fieldset>
+      <legend>Algoritmos</legend>
+      <div id="lista-algoritmos">
+        <label><input type="checkbox" value="bubble" checked> Bubble Sort</label>
+        <label><input type="checkbox" value="insertion" checked> Insertion Sort</label>
+        <label><input type="checkbox" value="selection" checked> Selection Sort</label>
+        <label><input type="checkbox" value="shell" checked> Shell Sort</label>
+        <label><input type="checkbox" value="heap" checked> Heap Sort</label>
+        <label><input type="checkbox" value="quick" checked> Quick Sort</label>
+        <label><input type="checkbox" value="merge" checked> Merge Sort</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tipos de entrada</legend>
+      <div id="lista-tipos">
+        <label><input type="checkbox" value="aleatorio" checked> Aleatório</label>
+        <label><input type="checkbox" value="crescente" checked> Crescente</label>
+        <label><input type="checkbox" value="decrescente" checked> Decrescente</label>
+        <label><input type="checkbox" value="quase" checked> Quase ordenado</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tamanhos (n)</legend>
+      <label for="tamanhos">Valores separados por vírgula:</label>
+      <input type="text" id="tamanhos" value="1000, 2000, 4000, 8000">
+      <label for="arquivo">Ou arquivo de texto com números:</label>
+      <input type="file" id="arquivo" accept=".txt">
+      <small id="info-arquivo">Nenhum arquivo: os vetores são gerados pelo programa.</small>
+    </fieldset>
+
+    <fieldset>
+      <legend>Critérios de corte</legend>
+      <label for="limite-quad">n máximo para os algoritmos O(n²):</label>
+      <input type="number" id="limite-quad" value="16000" min="1">
+      <label for="limite-quick">n máximo do Quick Sort em vetor ordenado:</label>
+      <input type="number" id="limite-quick" value="8000" min="1">
+      <label for="limite-tempo">Pular se a execução anterior passou de (ms):</label>
+      <input type="number" id="limite-tempo" value="10000" min="1">
+    </fieldset>
+
   </div>
 
-  <section id="configuracao">
-    <h2>Configuração do teste</h2>
-    <div class="grade">
-      <fieldset>
-        <legend>Algoritmos</legend>
-        <div id="lista-algoritmos" class="opcoes"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Tipos de entrada</legend>
-        <div id="lista-tipos" class="opcoes"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Tamanhos (n)</legend>
-        <label for="tamanhos">Valores separados por vírgula</label>
-        <input id="tamanhos" type="text" value="1000, 2000, 4000, 8000">
-        <label for="arquivo">Ou use um arquivo de texto com N valores</label>
-        <input id="arquivo" type="file" accept=".txt,.csv">
-        <small id="info-arquivo">Nenhum arquivo carregado: os vetores serão gerados internamente.</small>
-      </fieldset>
-      <fieldset>
-        <legend>Critérios de corte</legend>
-        <label for="limite-quad">n máximo para algoritmos O(n²)</label>
-        <input id="limite-quad" type="number" min="1" value="16000">
-        <label for="limite-quick">n máximo do Quick Sort em vetor ordenado</label>
-        <input id="limite-quick" type="number" min="1" value="8000">
-        <label for="limite-tempo">Pular o algoritmo se a execução anterior passar de (ms)</label>
-        <input id="limite-tempo" type="number" min="1" value="10000">
-      </fieldset>
-    </div>
-    <div class="acoes">
-      <button id="btn-iniciar" class="primario">Iniciar teste</button>
-      <button id="btn-parar" disabled>Parar</button>
-      <button id="btn-limpar">Limpar resultados</button>
-      <button id="btn-csv">Exportar CSV</button>
-      <span id="status" role="status" aria-live="polite">Pronto para iniciar.</span>
-    </div>
-    <progress id="progresso" value="0" max="1" hidden></progress>
-  </section>
+  <p>
+    <button id="btn-iniciar">Iniciar</button>
+    <button id="btn-parar" disabled>Parar</button>
+    <button id="btn-limpar">Limpar resultados</button>
+    <label><input type="checkbox" id="chk-simulado" checked> Usar dados simulados</label>
+  </p>
+  <p id="status">Pronto.</p>
+  <progress id="progresso" value="0" max="1" hidden></progress>
 
-  <section id="graficos">
-    <h2>Gráficos</h2>
-    <div class="barra-graficos">
-      <label>Tipo de entrada
-        <select id="sel-tipo"></select>
+  <h2>Gráficos</h2>
+  <p>
+    <label>Tipo de entrada:
+      <select id="sel-tipo"></select>
+    </label>
+  </p>
+  <div id="legenda"></div>
+
+  <div class="grade-graficos">
+    <div class="grafico">
+      <h3>Tempo (ms) × n</h3>
+      <canvas id="g-tempo"></canvas>
+    </div>
+    <div class="grafico">
+      <h3>Comparações × n</h3>
+      <canvas id="g-comp"></canvas>
+    </div>
+    <div class="grafico">
+      <h3>Movimentações × n</h3>
+      <canvas id="g-mov"></canvas>
+    </div>
+    <div class="grafico">
+      <h3>Comparação entre algoritmos (n e tipo fixos)</h3>
+      <label>n: <select id="sel-n"></select></label>
+      <label>Métrica:
+        <select id="sel-metrica">
+          <option value="tempoMs">Tempo (ms)</option>
+          <option value="comparacoes">Comparações</option>
+          <option value="movimentacoes">Movimentações</option>
+        </select>
       </label>
-      <label class="check"><input type="checkbox" id="chk-log"> Escala logarítmica nos dois eixos</label>
+      <canvas id="g-barras"></canvas>
     </div>
-    <div class="grade-graficos">
-      <figure><figcaption>Tempo × n</figcaption><div class="caixa"><canvas id="g-tempo"></canvas></div></figure>
-      <figure><figcaption>Comparações × n</figcaption><div class="caixa"><canvas id="g-comp"></canvas></div></figure>
-      <figure><figcaption>Movimentações × n</figcaption><div class="caixa"><canvas id="g-mov"></canvas></div></figure>
-      <figure>
-        <figcaption>Comparação entre algoritmos (n e tipo fixos)</figcaption>
-        <div class="barra-graficos">
-          <label>n <select id="sel-n"></select></label>
-          <label>Métrica
-            <select id="sel-metrica">
-              <option value="tempoMs">Tempo (ms)</option>
-              <option value="comparacoes">Comparações</option>
-              <option value="movimentacoes">Movimentações</option>
-            </select>
-          </label>
-        </div>
-        <div class="caixa"><canvas id="g-barras"></canvas></div>
-      </figure>
-    </div>
-  </section>
+  </div>
 
-  <section id="analise">
-    <h2>Medido × complexidade esperada</h2>
-    <p>Quando n dobra, o custo de um algoritmo O(n²) deve multiplicar por cerca de 4, e o de um O(n log n) por pouco mais de 2. A tabela mostra a razão média entre tamanhos consecutivos que dobram, para o tipo de entrada escolhido nos gráficos.</p>
-    <div class="rolagem"><table id="tab-analise"></table></div>
-  </section>
+  <h2>Tabela de resultados</h2>
+  <div class="rolagem">
+    <table id="tabela">
+      <thead>
+        <tr>
+          <th>Algoritmo</th>
+          <th>n</th>
+          <th>Tipo de entrada</th>
+          <th>Tempo (ms)</th>
+          <th>Comparações</th>
+          <th>Movimentações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 
-  <section id="resultados">
-    <h2>Tabela de resultados</h2>
-    <div class="rolagem">
-      <table id="tab-resultados">
-        <thead><tr><th>Algoritmo</th><th>n</th><th>Tipo de entrada</th><th class="num">Tempo (ms)</th><th class="num">Comparações</th><th class="num">Movimentações</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<!-- Scripts das Pessoas 1 e 2: se existirem, devem definir window.executarBateria (veja o README) -->
-<!-- <script src="motor.js"></script> -->
-<script src="app.js"></script>
+  <!-- generator.js define window.executarBateria (parte da Etapa 2) -->
+  <script src="js/generator.js"></script>
+  <!-- <script src="js/algorithms.js"></script> -->
+  <!-- simulado.js é só para testar a interface; pode ser apagado no final -->
+  <script src="js/simulado.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
