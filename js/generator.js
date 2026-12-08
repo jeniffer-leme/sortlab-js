@@ -80,31 +80,25 @@ function montarVetoresBase(config) {
 
 window.executarBateria = async function (config, onResultado, deveParar) {
   const bases = montarVetoresBase(config);
+  const sessao = criarSessaoDeMedicao(config); // motor.js: cria o Web Worker
 
-  for (const base of bases) {
-    if (deveParar()) return;
-
-    for (const algoritmo of config.algoritmos) {
+  try {
+    for (const base of bases) {
       if (deveParar()) return;
 
-      const vetorParaTestar = clonarVetor(base.vetorBase);
+      for (const algoritmo of config.algoritmos) {
+        if (deveParar()) return;
 
-      // Troque este bloco pela chamada da função do algoritmo da Pessoa 1:
-      // const { comparacoes, movimentacoes, tempoMs } = rodarAlgoritmo(algoritmo, vetorParaTestar);
-      const inicio = performance.now();
-      const comparacoes = 0;
-      const movimentacoes = 0;
-      const tempoMs = performance.now() - inicio;
+        const vetorParaTestar = clonarVetor(base.vetorBase);
 
-      onResultado({
-        algoritmo,
-        n: base.n,
-        tipo: base.tipo,
-        tempoMs,
-        comparacoes,
-        movimentacoes,
-        naoMedido: false,
-      });
+        // o worker mede o algoritmo; devolve null se o usuário clicou em "Parar"
+        const resultado = await sessao.medir(algoritmo, base.tipo, base.n, vetorParaTestar, deveParar);
+        if (resultado === null) return;
+
+        onResultado(resultado);
+      }
     }
+  } finally {
+    sessao.encerrar(); // fecha o worker ao terminar, parar ou dar erro
   }
 };
