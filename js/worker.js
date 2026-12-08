@@ -1,21 +1,11 @@
-// Web Worker do SortLab: roda os algoritmos fora da thread da página para não travar a interface.
-//
-// Recebe:  { id, algoritmo, vetor }
-// Responde: { id, ok: true, tempoMs, comparacoes, movimentacoes, repeticoes, correto, profundidade }
-//       ou  { id, ok: false, erro, estouroPilha }
-//
-// Este arquivo só mede. Quem decide pular um algoritmo (critérios de corte) é o motor.js.
+importScripts('algorithms.js');
 
-importScripts('algorithms.js'); // caminho relativo a este arquivo (js/algorithms.js)
-
-// Se uma execução leva menos que isso, ela é repetida até somar pelo menos este tempo
-// e o resultado é o tempo total dividido pelo número de repetições.
 var TEMPO_MINIMO_MS = 20;
 var MAX_REPETICOES = 1000;
 
 var jaAquecidos = {};
 
-// Executa o algoritmo uma vez em um vetor pequeno para o motor do JavaScript otimizar o código antes da medição
+// Roda o algoritmo uma vez num vetor pequeno para aquecer o JIT antes da medição
 function aquecer(algoritmo) {
   if (jaAquecidos[algoritmo]) return;
   jaAquecidos[algoritmo] = true;
@@ -29,7 +19,6 @@ function aquecer(algoritmo) {
   ALGORITMOS[algoritmo](pequeno);
 }
 
-// Confere o resultado usando sort(), permitido pelo enunciado só como verificador (fora da medição)
 function estaCorreto(original, ordenado) {
   var esperado = original.slice().sort(function (a, b) { return a - b; });
   if (esperado.length !== ordenado.length) return false;
@@ -45,15 +34,13 @@ function medir(algoritmo, vetor) {
 
   aquecer(algoritmo);
 
-  // primeira execução: fornece as contagens e o vetor ordenado para conferir
   var primeira = funcao(vetor);
   var correto = estaCorreto(vetor, primeira.arr);
 
   var tempoMs = primeira.tempo;
   var repeticoes = 1;
 
-  // execução curta: repete (cada repetição ordena uma cópia nova do mesmo vetor)
-  // e usa a média. A primeira execução fica de fora porque ainda pode estar sem otimização.
+  // Execuções muito rápidas são repetidas para tirar a média do tempo
   if (primeira.tempo < TEMPO_MINIMO_MS) {
     var soma = 0;
     repeticoes = 0;
@@ -87,7 +74,7 @@ self.onmessage = function (evento) {
       id: id,
       ok: false,
       erro: erro.name + ': ' + erro.message,
-      estouroPilha: erro instanceof RangeError // Quick Sort em vetor ordenado
+      estouroPilha: erro instanceof RangeError
     });
   }
 };

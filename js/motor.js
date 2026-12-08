@@ -1,20 +1,10 @@
-// Ponte entre a página e o Web Worker (parte do motor de ordenação).
-//
-// Uso (em generator.js):
-//   var sessao = criarSessaoDeMedicao(config);
-//   var r = await sessao.medir(algoritmo, tipo, n, vetor, deveParar);   // r é null se o usuário parou
-//   sessao.encerrar();
-//
-// r tem o formato que o app.js espera:
-//   { algoritmo, n, tipo, tempoMs, comparacoes, movimentacoes, naoMedido }
-
 var ALGORITMOS_QUADRATICOS = ['bubble', 'insertion', 'selection'];
-var TIPOS_PIOR_CASO_QUICK = ['crescente', 'decrescente']; // pivô fixo no último elemento: recursão de profundidade ~n
+var TIPOS_PIOR_CASO_QUICK = ['crescente', 'decrescente'];
 
 function criarSessaoDeMedicao(config) {
   var worker = null;
   var proximoId = 1;
-  var ultimoTempo = {}; // tempo da última medição de cada par algoritmo + tipo, para o critério de tempo
+  var ultimoTempo = {};
 
   try {
     worker = new Worker('js/worker.js');
@@ -22,7 +12,6 @@ function criarSessaoDeMedicao(config) {
     throw new Error('Não foi possível criar o Web Worker. Abra a página por um servidor local (Live Server), não direto pelo arquivo.');
   }
 
-  // Critérios de corte. Devolve o motivo de não medir, ou null se pode medir.
   function motivoDePular(algoritmo, tipo, n) {
     if (ALGORITMOS_QUADRATICOS.indexOf(algoritmo) !== -1 && n > config.limiteQuadratico) {
       return 'n maior que o limite dos algoritmos O(n²)';
@@ -44,13 +33,11 @@ function criarSessaoDeMedicao(config) {
     }
   }
 
-  // Manda o vetor para o worker e espera a resposta.
-  // Resolve com a resposta do worker, ou com null se o usuário clicou em "Parar" (o worker é encerrado).
   function pedirAoWorker(algoritmo, vetor, deveParar) {
     return new Promise(function (resolve, reject) {
       var id = proximoId++;
 
-      // verifica "Parar" enquanto o worker trabalha, para não esperar uma execução longa terminar
+      // Checa o botão "Parar" enquanto o worker executa
       var vigia = setInterval(function () {
         if (deveParar()) {
           soltar();
@@ -91,10 +78,10 @@ function criarSessaoDeMedicao(config) {
     }
 
     var resposta = await pedirAoWorker(algoritmo, vetor, deveParar);
-    if (resposta === null) return null; // usuário parou
+    if (resposta === null) return null;
 
     if (!resposta.ok) {
-      if (resposta.estouroPilha) { // RangeError: Maximum call stack size exceeded
+      if (resposta.estouroPilha) {
         resultado.naoMedido = true;
         return resultado;
       }

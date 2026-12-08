@@ -1,12 +1,10 @@
-// Gráficos desenhados com a API Canvas (sem bibliotecas).
-
 var MARGEM_ESQ = 62;
 var MARGEM_DIR = 16;
 var MARGEM_TOPO = 16;
 var MARGEM_BASE = 36;
 var ALTURA_GRAFICO = 280;
 
-// Ajusta o tamanho do canvas e devolve o contexto para desenhar
+// Ajusta o canvas para telas de alta densidade (DPI)
 function prepararCanvas(canvas) {
   var largura = canvas.parentNode.clientWidth - 16;
   var dpr = window.devicePixelRatio || 1;
@@ -21,7 +19,7 @@ function prepararCanvas(canvas) {
   return ctx;
 }
 
-// Arredonda o máximo para um valor "redondo" (1, 2, 5 ou 10 vezes uma potência de 10)
+// Arredonda o topo do eixo Y para 1, 2, 5 ou 10 * 10^k
 function maximoRedondo(valor) {
   if (valor <= 0) return 1;
   var potencia = Math.pow(10, Math.floor(Math.log10(valor)));
@@ -38,7 +36,6 @@ function formatarNumero(v) {
   return String(Math.round(v * 100) / 100);
 }
 
-// Desenha as linhas e os números do eixo Y e o fundo do gráfico
 function desenharEixoY(ctx, largura, maximo) {
   var areaAltura = ALTURA_GRAFICO - MARGEM_TOPO - MARGEM_BASE;
   ctx.strokeStyle = '#ddd';
@@ -61,7 +58,7 @@ function escreverVazio(ctx, largura) {
   ctx.fillText('Sem dados ainda', largura / 2, ALTURA_GRAFICO / 2);
 }
 
-// series = [{ cor: '#f00', pontos: [{x: 1000, y: 3.2}, ...] }, ...]
+// series = [{ cor, pontos: [{ x, y }] }]
 function desenharLinhas(canvas, series) {
   var ctx = prepararCanvas(canvas);
   var largura = parseInt(canvas.style.width, 10);
@@ -73,7 +70,6 @@ function desenharLinhas(canvas, series) {
     return;
   }
 
-  // acha o maior y e os valores de x usados
   var maxY = 0;
   var xs = [];
   for (var i = 0; i < series.length; i++) {
@@ -90,7 +86,6 @@ function desenharLinhas(canvas, series) {
 
   desenharEixoY(ctx, largura, maxY);
 
-  // eixo X: um rótulo para cada n usado
   ctx.fillStyle = '#444';
   ctx.textAlign = 'center';
   for (var k = 0; k < xs.length; k++) {
@@ -105,7 +100,6 @@ function desenharLinhas(canvas, series) {
     return MARGEM_TOPO + areaAltura - (y / maxY) * areaAltura;
   }
 
-  // desenha cada curva
   for (var s = 0; s < series.length; s++) {
     var pontos = series[s].pontos;
     ctx.strokeStyle = series[s].cor;
@@ -128,7 +122,7 @@ function desenharLinhas(canvas, series) {
   ctx.lineWidth = 1;
 }
 
-// itens = [{ rotulo: 'Bubble', valor: 12.5 (ou null se não medido), cor: '#f00' }, ...]
+// itens = [{ rotulo, valor, cor }] (valor null exibe "não medido")
 function desenharBarras(canvas, itens) {
   var ctx = prepararCanvas(canvas);
   var largura = parseInt(canvas.style.width, 10);
