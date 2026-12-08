@@ -26,7 +26,7 @@ function gerarQuaseOrdenado(n, percentualDesordem = 0.05) {
   const vetor = gerarCrescente(n);
   if (n < 2) return vetor;
 
-  const qtdAlteracoes = Math.max(1, Math.round(n * percentualDesordem));
+  const qtdAlteracoes = Math.max(1, Math.round(n * percentualDesordem / 2));
   for (let k = 0; k < qtdAlteracoes; k++) {
     const i = Math.floor(Math.random() * n);
     let j = Math.floor(Math.random() * n);
